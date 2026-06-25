@@ -62,10 +62,11 @@ function PracticeInner() {
     if (existing) {
       const map: Record<string, ItemValue> = {};
       for (const e of existing.entries) {
-        map[keyOf(e.categoryId, e.itemId)] = {
-          attempts: e.attempts,
-          hits: e.hits,
-        };
+        map[keyOf(e.categoryId, e.itemId)] = fromEntry(
+          e.attempts,
+          e.hits,
+          e.setLog,
+        );
       }
       setValues(map);
       setGame({ ...EMPTY_GAME, ...existing.game });
@@ -85,7 +86,10 @@ function PracticeInner() {
 
   const totalThrows = useMemo(
     () =>
-      Object.values(values).reduce((acc, v) => acc + (v.attempts ?? 0), 0),
+      Object.values(values).reduce(
+        (acc, v) => acc + itemTotals(v).attempts,
+        0,
+      ),
     [values],
   );
 
@@ -98,9 +102,8 @@ function PracticeInner() {
       for (const item of cat.items) {
         const v = values[keyOf(cat.id, item.id)];
         if (!v) continue;
-        const attempts = v.attempts ?? 0;
-        const hits = v.hits ?? 0;
-        if (attempts <= 0 && hits <= 0) continue;
+        const { attempts, hits, sets } = itemTotals(v);
+        if (attempts <= 0) continue;
         entries.push({
           id: uid("entry"),
           categoryId: cat.id,
@@ -109,7 +112,9 @@ function PracticeInner() {
           itemId: item.id,
           label: item.label,
           attempts,
-          hits: Math.min(hits, attempts || hits),
+          hits: Math.min(hits, attempts),
+          sets,
+          setLog: v.setLog,
         });
       }
     }

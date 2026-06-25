@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Undo2 } from "lucide-react";
 import type { CategoryDef } from "@/types";
@@ -91,10 +91,11 @@ function ItemSetInput({
 }) {
   const t = itemTotals(value);
   const [ping, setPing] = useState<{ id: number; n: number } | null>(null);
+  const pingSeq = useRef(0);
 
   const handlePush = (n: number) => {
     onChange(pushSet(value, n));
-    const id = Date.now();
+    const id = (pingSeq.current += 1);
     setPing({ id, n });
     window.setTimeout(() => {
       setPing((cur) => (cur && cur.id === id ? null : cur));
