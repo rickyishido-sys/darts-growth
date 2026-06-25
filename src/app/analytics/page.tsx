@@ -12,6 +12,7 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { TrendChart, type TrendPoint } from "@/components/charts/TrendChart";
+import { ImageAnalyticsSection } from "@/components/charts/ImageAnalyticsSection";
 import { fmt } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
@@ -48,7 +49,7 @@ const RANGES: { key: RangeKey; label: string }[] = [
 ];
 
 export default function AnalyticsPage() {
-  const { hydrated, stats } = useStore();
+  const { hydrated, stats, records } = useStore();
   const [metric, setMetric] = useState<MetricKey>("bull");
   const [range, setRange] = useState<RangeKey>("30");
 
@@ -240,6 +241,8 @@ export default function AnalyticsPage() {
           </p>
         </GlassCard>
       </div>
+
+      <ImageAnalyticsSection records={records} range={range} />
     </div>
   );
 }

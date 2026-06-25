@@ -3,11 +3,12 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { Save, CalendarDays, Trophy, NotebookPen } from "lucide-react";
+import { Save, CalendarDays, Trophy, NotebookPen, ImageIcon } from "lucide-react";
 import type {
   AchievementFlags,
   GameStats,
   HitEntry,
+  PracticeImage,
   PracticeRecord,
 } from "@/types";
 import { useStore } from "@/lib/store";
@@ -21,6 +22,8 @@ import {
 import { GameSection } from "@/components/practice/GameSection";
 import { CategoryManager } from "@/components/practice/CategoryManager";
 import { Toggle } from "@/components/practice/Toggle";
+import { ImageSection } from "@/components/practice/ImageSection";
+import { fromEntry, itemTotals } from "@/lib/setInput";
 import { toISODate, uid } from "@/lib/utils";
 
 const EMPTY_GAME: GameStats = {
@@ -49,6 +52,7 @@ function PracticeInner() {
   const [game, setGame] = useState<GameStats>(EMPTY_GAME);
   const [flags, setFlags] = useState<AchievementFlags>(EMPTY_FLAGS);
   const [note, setNote] = useState("");
+  const [images, setImages] = useState<PracticeImage[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -67,12 +71,14 @@ function PracticeInner() {
       setGame({ ...EMPTY_GAME, ...existing.game });
       setFlags({ ...EMPTY_FLAGS, ...existing.achievements });
       setNote(existing.note);
+      setImages(existing.images ?? []);
       setEditingId(existing.id);
     } else {
       setValues({});
       setGame(EMPTY_GAME);
       setFlags(EMPTY_FLAGS);
       setNote("");
+      setImages([]);
       setEditingId(null);
     }
   }, [date, getRecordByDate]);
@@ -116,6 +122,7 @@ function PracticeInner() {
       game,
       achievements: flags,
       note: note.trim(),
+      images,
       createdAt: now,
       updatedAt: now,
     };
@@ -224,6 +231,21 @@ function PracticeInner() {
             />
           </div>
         </GlassCard>
+      </div>
+
+      {/* Images (Phase 2) */}
+      <div>
+        <SectionTitle
+          kicker="Beta"
+          title="着弾画像 / 写真"
+          action={
+            <span className="flex items-center gap-1 text-[10px] text-muted">
+              <ImageIcon className="h-3 w-3" />
+              画像解析
+            </span>
+          }
+        />
+        <ImageSection images={images} onChange={setImages} />
       </div>
 
       <motion.div whileTap={{ scale: 0.98 }}>

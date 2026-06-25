@@ -60,7 +60,16 @@ export const storage = {
     const merged = [
       ...(stored.categories ?? []),
       ...PRESET_CATEGORIES.filter((c) => !existingIds.has(c.id)),
-    ];
+    ].map((cat) => {
+      // Migration: unify Bull (drop legacy "Bull100", rename to "Bull").
+      if (cat.id === "cat_bull") {
+        return {
+          ...cat,
+          items: [{ id: "bull_practice", label: "Bull" }],
+        };
+      }
+      return cat;
+    });
     return {
       ...DEFAULT_SETTINGS,
       ...stored,

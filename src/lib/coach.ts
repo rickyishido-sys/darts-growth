@@ -123,6 +123,12 @@ export function generateCoachComments(
     );
   }
 
+  // ----- Image analysis insight (Phase 2) -----
+  const analyzed = (latest.images ?? []).find((img) => img.analysis);
+  if (analyzed?.analysis) {
+    comments.push(mk(`着弾解析より: ${analyzed.analysis.comment}`, "tip"));
+  }
+
   // ----- Volume / consistency -----
   if (stats.currentStreak >= 3) {
     comments.push(

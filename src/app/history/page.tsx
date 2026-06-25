@@ -15,6 +15,7 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
+import { RecordImageStrip } from "@/components/practice/RecordImageStrip";
 import { toDailyStat, recordTotalThrows } from "@/lib/stats";
 import { fmt, prettyDate } from "@/lib/utils";
 
@@ -159,6 +160,10 @@ export default function HistoryPage() {
                         {r.note}
                       </p>
                     </div>
+                  )}
+
+                  {r.images && r.images.length > 0 && (
+                    <RecordImageStrip images={r.images} />
                   )}
                 </GlassCard>
               </motion.div>

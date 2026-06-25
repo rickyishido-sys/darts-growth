@@ -11,10 +11,7 @@ export const PRESET_CATEGORIES: CategoryDef[] = [
     type: "bull",
     accent: "gold",
     removable: false,
-    items: [
-      { id: "bull_practice", label: "Bull Practice" },
-      { id: "bull_100", label: "Bull100" },
-    ],
+    items: [{ id: "bull_practice", label: "Bull" }],
   },
   {
     id: "cat_triple",

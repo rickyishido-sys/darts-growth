@@ -43,6 +43,10 @@ export interface HitEntry {
   label: string;
   attempts: number;
   hits: number;
+  /** Number of 3-dart sets recorded (set-based input). Optional/legacy-safe. */
+  sets?: number;
+  /** Hits-per-set log (e.g. [0,1,2,3]); enables undo & exact set count. */
+  setLog?: number[];
 }
 
 /** Game-mode results recorded for a day. */
@@ -62,6 +66,63 @@ export interface AchievementFlags {
   whiteHorse: boolean;
 }
 
+// ---------------- Phase 2: Image attachment & analysis ----------------
+
+export type PracticeImageType = "dartslive3" | "board_photo" | "other";
+
+/** A single detected impact point from image analysis. */
+export interface HitPoint {
+  id: string;
+  /** Position as a 0..1 fraction of the image (for overlay rendering). */
+  x: number;
+  y: number;
+  /** Board-centered coordinates: -1..1, +x = right, +y = up. */
+  normalizedX: number;
+  normalizedY: number;
+  confidence: number; // 0..1
+}
+
+export type BiasDirection =
+  | "center"
+  | "right"
+  | "left"
+  | "up"
+  | "down"
+  | "upper_right"
+  | "upper_left"
+  | "lower_right"
+  | "lower_left";
+
+/** Result of analysing a DARTSLIVE3 impact image (beta / estimate). */
+export interface HitImageAnalysis {
+  id: string;
+  imageId: string;
+  detectedHits: HitPoint[];
+  hitCount: number;
+  /** Mean impact position, board-centered normalized (-1..1). */
+  averageX: number;
+  averageY: number;
+  /** Standard deviation of impact positions (normalized units). */
+  spreadX: number;
+  spreadY: number;
+  biasDirection: BiasDirection;
+  /** Estimated grouping index 0..100 (whole-image dispersion based). */
+  groupingScore: number;
+  confidence: number; // 0..1
+  comment: string;
+  createdAt: number;
+}
+
+/** An image attached to a practice record. */
+export interface PracticeImage {
+  id: string;
+  type: PracticeImageType;
+  name: string;
+  dataUrl: string;
+  createdAt: number;
+  analysis?: HitImageAnalysis;
+}
+
 /** A single day's practice record. */
 export interface PracticeRecord {
   id: string;
@@ -70,6 +131,8 @@ export interface PracticeRecord {
   game: GameStats;
   achievements: AchievementFlags;
   note: string;
+  /** Phase 2: optional attached images. Older records may omit this. */
+  images?: PracticeImage[];
   createdAt: number;
   updatedAt: number;
 }
